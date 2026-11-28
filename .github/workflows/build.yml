@@ -99,19 +99,34 @@ jobs:
 
       - name: Launch check (portable ZIP)
         shell: pwsh
+        timeout-minutes: 5
         run: |
           Expand-Archive build/lumaflow-3.0.0-win64.zip -DestinationPath "$env:RUNNER_TEMP/zipcheck"
           $cli = Get-ChildItem "$env:RUNNER_TEMP/zipcheck" -Recurse -Filter lumaflow-cli.exe | Select-Object -First 1
           if (-not $cli) { throw "lumaflow-cli.exe not in ZIP" }
           if (-not (Test-Path (Join-Path $cli.DirectoryName "Qt6Core.dll"))) { throw "Qt runtime missing from ZIP" }
           if (-not (Test-Path (Join-Path $cli.DirectoryName "platforms/qwindows.dll"))) { throw "Qt platform plugin missing from ZIP" }
-          & $cli.FullName --version
-          if ($LASTEXITCODE -ne 0) { throw "lumaflow-cli --version failed ($LASTEXITCODE)" }
-          & $cli.FullName effects | Measure-Object -Line
-          if ($LASTEXITCODE -ne 0) { throw "lumaflow-cli effects failed ($LASTEXITCODE)" }
+          function Invoke-Cli([string[]]$cliArgs, [int]$seconds = 60) {
+            $out = Join-Path $env:RUNNER_TEMP "cli-out.txt"; $err = Join-Path $env:RUNNER_TEMP "cli-err.txt"
+            $p = Start-Process -FilePath $cli.FullName -ArgumentList $cliArgs -NoNewWindow -PassThru `
+                 -RedirectStandardOutput $out -RedirectStandardError $err
+            $null = $p.Handle   # cache the handle so ExitCode is available after exit
+            $done = $p.WaitForExit($seconds * 1000)
+            if (-not $done) { $p.Kill($true) }
+            Get-Content $out -ErrorAction SilentlyContinue | Select-Object -First 5 | ForEach-Object { Write-Host $_ }
+            Get-Content $err -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if (-not $done) { return "timeout" }
+            return $p.ExitCode
+          }
+          $r = Invoke-Cli @("--version")
+          "exit: $r"
+          if ("$r" -ne "0") { throw "lumaflow-cli --version failed: $r" }
+          $r = Invoke-Cli @("effects")
+          "exit: $r"
+          if ("$r" -ne "0") { throw "lumaflow-cli effects failed: $r" }
           # GPU check (informational: hosted runners have no GPU; Qt may fall back to software OpenGL)
-          & $cli.FullName render-frame -e plasma -t 0.2 -o "$env:RUNNER_TEMP/render-check.png"
-          if ($LASTEXITCODE -eq 0) { "Rendered a frame" } else { "WARNING: render check failed on this runner" }
+          $r = Invoke-Cli @("render-frame", "-e", "plasma", "-t", "0.2", "-o", "$env:RUNNER_TEMP/render-check.png") 120
+          if ("$r" -eq "0") { "Rendered a frame" } else { "WARNING: render check did not succeed on this runner ($r)" }
           exit 0
 
       - uses: actions/upload-artifact@v4

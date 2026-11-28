@@ -41,6 +41,10 @@ struct Offline {
 };
 
 int main(int argc, char** argv) {
+    // A command-line tool must never open dialogs: on Windows QCommandLineParser shows --help,
+    // --version and errors in a message box when no console window is attached (scripts,
+    // services, CI), which blocks forever. Always print to the terminal instead.
+    qputenv("QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES", "1");
     // plugin-probe must be minimal and never touch the GPU
     if (argc >= 3 && QString(argv[1]) == "plugin-probe") {
         QCoreApplication app(argc, argv);
