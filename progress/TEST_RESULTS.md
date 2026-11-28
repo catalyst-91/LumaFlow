@@ -14,7 +14,7 @@ Environment: Ubuntu 24.04 container, GCC 13.3, Qt 6.4.2, FFmpeg 6.1 libs, Xvfb :
 | test_integration | 9 | PASS | loopback: Art-Net out (universe gating, blackout, keep-alive rate), sACN unicast out, OSC control & console OSC mapping, OSC feedback, Art-Net in → personality decode, remote HTTP 200/401/403/400, multi-instance sync (snapshot, deltas, events, RTT, loss, reconnect), crash detection, autosave, watchdog |
 | test_plugins | 3 | PASS | out-of-process probe + load of example plugin, disabled/safe mode, crashing plugin isolated |
 | test_streams | 7 | PASS | NDI sink vs. ABI test double (name, groups, size, FourCC RGBA, stride, row order, progressive, synthesised timecode, frame rate, receivers, teardown), region crop + resize re-open, disabled/unavailable types, non-blocking submit, plugin output module (frame grabber PPM) |
-| **Total** | **99 test functions** (plus init/cleanup) | **9/9 suites pass** | integration suite repeated 3× without failure after RTT fix |
+| **Total** | **100 test functions** (plus init/cleanup) | **9/9 suites pass** | integration suite repeated 3× without failure after RTT fix |
 
 ## Manual / end-to-end checks
 | Check | Result |

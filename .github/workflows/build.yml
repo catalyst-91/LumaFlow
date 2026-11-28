@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     runs-on: ubuntu-24.04
@@ -139,3 +142,39 @@ jobs:
           name: lumaflow-macos-${{ matrix.arch }}
           path: dist/*.dmg
           if-no-files-found: error
+
+  # Tag pushes (v*) publish a GitHub Release with every installer, the manuals and the demo video.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Collect release files and checksums
+        run: |
+          cp documentation/LUMAFLOW_Professional_User_Manual.pdf documentation/LUMAFLOW_Quick_Start_Guide.pdf dist/
+          cp video/LUMAFLOW_Official_Demo_web.mp4 dist/LUMAFLOW-3.0.0-Demo.mp4
+          cd dist
+          ls -la
+          for f in lumaflow-3.0.0-win64.exe lumaflow-3.0.0-win64.zip LUMAFLOW-3.0.0-macOS-arm64.dmg LUMAFLOW-3.0.0-macOS-x86_64.dmg \
+                   lumaflow_3.0.0_amd64.deb lumaflow-3.0.0-Linux.tar.gz LUMAFLOW-3.0.0-x86_64.AppImage; do
+            test -f "$f" || { echo "missing installer: $f"; exit 1; }
+          done
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: LUMAFLOW ${{ github.ref_name }}
+          body_path: documentation/RELEASE_NOTES.md
+          make_latest: "true"
+          fail_on_unmatched_files: true
+          files: dist/*

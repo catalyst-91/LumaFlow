@@ -13,7 +13,7 @@ cp("build-release/lumaflow-3.0.0-Linux.tar.gz", "applications/lumaflow-3.0.0-Lin
 src = os.path.join(R, "applications/lumaflow-3.0.0-source.tar.gz")
 subprocess.run(["git", "-C", ROOT, "archive", "--format=tar.gz", "--prefix=lumaflow-3.0.0/", "-o", src, "HEAD", "--", ".", ":!video/*.mp4", ":!releases"], check=True)
 open(os.path.join(R, "applications/BUILD_INSTRUCTIONS.md"), "w").write(open(os.path.join(ROOT, "documentation/DEVELOPER_GUIDE.md")).read() +
-    "\n\n## Installers not included\nWindows (NSIS/ZIP), macOS (DMG) and the AppImage are produced by `.github/workflows/build.yml`; they were not built in the release environment (progress/BLOCKERS.md B3/B4).\n")
+    "\n\n## Windows, macOS and AppImage installers\nThese are built by `.github/workflows/build.yml` and attached to the GitHub Release (https://github.com/catalyst-91/LumaFlow/releases/tag/v3.0.0), not stored in this folder.\n")
 # console integration
 cp("fixture-profiles/grandma3", "console-integration/grandma3"); cp("fixture-profiles/magicq", "console-integration/magicq")
 cp("fixture-profiles/gdtf", "console-integration/gdtf"); cp("fixture-profiles/definitions", "console-integration/definitions")
@@ -47,12 +47,12 @@ status = {"applications/lumaflow_3.0.0_amd64.deb": "built, installed and run on 
           "console-integration/gdtf/LUMAFLOW_MediaServer.gdtf": "structurally validated + re-import round trip; not tested on consoles"}
 for f in files: f["verification"] = status.get(f["path"], "")
 json.dump({"product": "LUMAFLOW", "version": "3.0.0", "date": datetime.date.today().isoformat(), "git": subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
-           "not_included": ["Windows installer (CI only)", "macOS DMG (CI only)", "AppImage (CI only)"], "files": files}, open(os.path.join(R, "RELEASE_MANIFEST.json"), "w"), indent=1)
+           "on_github_release": ["Windows installer + ZIP", "macOS DMG (Apple Silicon, Intel)", "AppImage"], "files": files}, open(os.path.join(R, "RELEASE_MANIFEST.json"), "w"), indent=1)
 open(os.path.join(R, "SHA256SUMS.txt"), "w").write("".join("%s  %s\n" % (f["sha256"], f["path"]) for f in files))
 md = ["# LUMAFLOW 3.0.0 release manifest", "", "| File | Size | SHA-256 (first 16) | Verification |", "|---|---:|---|---|"]
 for f in files:
     if f["path"].count("/") <= 2 and not f["path"].startswith(("effects/shaders", "effects/previews", "documentation/plugin-sdk")):
         md.append("| %s | %s | `%s` | %s |" % (f["path"], "{:,}".format(f["bytes"]), f["sha256"][:16], f["verification"]))
-md += ["", "Not included: Windows installer, macOS DMG, AppImage – built by `.github/workflows/build.yml` (see quality-assurance/BLOCKERS.md).", "Full list with hashes: RELEASE_MANIFEST.json, SHA256SUMS.txt."]
+md += ["", "Windows installer, macOS DMGs and AppImage: attached to the GitHub Release v3.0.0 (built by `.github/workflows/build.yml`).", "Full list with hashes: RELEASE_MANIFEST.json, SHA256SUMS.txt."]
 open(os.path.join(R, "RELEASE_MANIFEST.md"), "w").write("\n".join(md))
 print(len(files), "files,", sum(f["bytes"] for f in files) // 1024 // 1024, "MB")

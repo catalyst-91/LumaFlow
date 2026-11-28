@@ -466,7 +466,7 @@ AiPanel::AiPanel(UiContext* ctx, QWidget* parent) : QWidget(parent), c(ctx) {
     v->addWidget(examples);
     m_out = new QPlainTextEdit; m_out->setReadOnly(true); v->addWidget(m_out, 1);
     auto* cfg = new QGroupBox("External AI (optional, off by default)"); auto* cf = new QFormLayout(cfg);
-    auto* en = new QCheckBox("Enable external model requests"); auto* model = new QLineEdit(c->engine->assistant().config().model); auto* env = new QLineEdit(c->engine->assistant().config().apiKeyEnv);
+    auto* en = new QCheckBox("Enable external model requests"); auto* model = new QLineEdit(c->engine->assistant().config().model); model->setPlaceholderText("model name from your provider"); auto* env = new QLineEdit(c->engine->assistant().config().apiKeyEnv);
     auto* endpoint = new QLineEdit(c->engine->assistant().config().endpoint);
     cf->addRow(en); cf->addRow("Endpoint", endpoint); cf->addRow("Model", model); cf->addRow("API key environment variable", env);
     auto* privacy = new QLabel("When enabled, your prompt text is sent to the configured endpoint. Keys are read from the environment and never stored in project files."); privacy->setWordWrap(true); privacy->setStyleSheet("color:#8088b0;");

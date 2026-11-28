@@ -34,7 +34,7 @@ struct AiSuggestion {
 struct AiConfig {
     bool externalEnabled = false;
     QString endpoint = "https://api.anthropic.com/v1/messages";
-    QString model = "claude-opus-5-5";
+    QString model = qEnvironmentVariable("LUMAFLOW_AI_MODEL");   // set in AI settings or via LUMAFLOW_AI_MODEL
     QString apiKeyEnv = "ANTHROPIC_API_KEY";   // the key is read from the environment, never stored in projects
 };
 

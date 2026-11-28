@@ -143,6 +143,7 @@ AiSuggestion EffectAssistant::generateLocal(const QString& promptIn, const QStri
 
 bool EffectAssistant::requestExternal(const QString& prompt, const QString& previousError) {
     if (!m_cfg.externalEnabled) { emit externalError("External AI is disabled. Enable it in AI Assistant settings."); return false; }
+    if (m_cfg.model.trimmed().isEmpty()) { emit externalError("No model configured: enter a model name in AI settings or set LUMAFLOW_AI_MODEL."); return false; }
     const QByteArray key = qgetenv(m_cfg.apiKeyEnv.toUtf8().constData());
     if (key.isEmpty()) { emit externalError(QString("No API key: set the %1 environment variable.").arg(m_cfg.apiKeyEnv)); return false; }
     if (!m_net) m_net = new QNetworkAccessManager(this);

@@ -26,24 +26,26 @@ Honest list of what is *not* verified or not implemented in this release.
   discrete GPUs a PBO-based asynchronous readback would reduce latency; not implemented.
 
 ## Platform coverage
-* Only the **Linux x86_64** build was compiled and tested here. Windows (NSIS/ZIP) and macOS (Apple Silicon + Intel DMG,
-  signing/notarisation) builds are defined in `.github/workflows/build.yml` but were **not executed** in this environment.
+* Windows (NSIS/ZIP) and macOS (Apple Silicon and Intel DMG) builds run in GitHub Actions. On macOS, CI verifies the bundle
+  signature and launches the bundled CLI, including a GPU render. The Windows installer is built but not launched in CI.
+  Neither platform has been tested by hand on physical machines.
+* macOS builds are ad-hoc signed, not Developer ID signed or notarised (that needs the publisher's Apple credentials as
+  repository secrets). Windows binaries are not Authenticode signed.
 * MIDI backends for Windows (WinMM) and macOS (CoreMIDI) are not implemented; audio capture backends for those platforms are not
   implemented (test signal and WAV file inputs work everywhere).
-* The **AppImage** packaging script exists (`installers/linux/build_appimage.sh`) and runs in CI; it was not run locally because
-  the third-party AppImage tools could not be executed in this environment. `.deb` and `.tar.gz` packages were built and installed.
+* The **AppImage** is built in CI but has not been launched or tested by hand.
 
 ## Functional limitations
 * Synchronisation between instances is LAN/UDP based (typically a few ms); it is **not frame-accurate** and has no genlock.
 * LTC/MTC sync accuracy has not been measured against a reference clock; frame-accurate timecode chase is **not claimed**.
 * **NDI** stream output is implemented by loading the user-installed NDI runtime; it was verified only against a test double of the runtime (ABI-level checks), not with the real NDI runtime and a receiver. The NDI runtime is not bundled.
-* **Spout** (Windows, SpoutDX/DirectX 11) and **Syphon** (macOS, Metal) stream outputs are implemented against the real SDK APIs (Spout2 pinned commit 2bd42d2, Syphon pinned commit f476167) but are compiled only in the Windows/macOS CI builds, which were not run here. Syphon's `flipped:` orientation is set for top-down frames and needs confirmation with a Syphon client.
+* **Spout** (Windows, SpoutDX/DirectX 11) and **Syphon** (macOS, Metal) stream outputs are implemented against the real SDK APIs (Spout2 pinned commit 2bd42d2, Syphon pinned commit f476167) and compile in the Windows/macOS CI builds; neither has been tested with a receiving application. Syphon's `flipped:` orientation is set for top-down frames and needs confirmation with a Syphon client.
 * SDI / capture-card outputs are not bundled; use an output-module plugin.
 * Effect selection over DMX is limited to the first 32 library entries per index channel (8 values per entry); further effects are
   selectable by OSC, MIDI mapping or the UI.
 * Video reverse playback requires clips that fit the frame cache (≤ 900 frames, < 768 MB); longer clips play forward only.
 * Native plugins run in-process after an out-of-process probe; they are not sandboxed once loaded.
-* The external AI backend (Anthropic Messages API) is implemented but untested here (no API key); the local generator is rule-based.
+* The external AI backend (Anthropic Messages API) is implemented but untested (no API key); it needs a model name and an API key configured by the operator. The local generator is rule-based.
 * MVR export writes fixtures, positions, rotations, addresses and embedded GDTF types; groups are kept in the project but not
   written as MVR GroupObjects.
 * The 3D stage is a software-projected wireframe/point view, not a photometric beam visualiser.

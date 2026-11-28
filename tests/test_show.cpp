@@ -156,6 +156,12 @@ private slots:
         QCOMPARE(int(s.kind), int(AiSuggestion::NodeEffect)); QVERIFY(s.graph.compile().ok);
         QVERIFY(EffectAssistant::repairGlsl("vec4 effect(vec2 p, vec2 uv, float t){ gl_FragColor = texture2D(uTex, uv); }", "").contains("texture(uTex"));
     }
+    void externalModelNeedsConfiguration() {
+        EffectAssistant a; AiConfig c; c.externalEnabled = true; c.model.clear(); a.setConfig(c);
+        QString err; QObject::connect(&a, &EffectAssistant::externalError, [&](const QString& m) { err = m; });
+        QVERIFY(!a.requestExternal("plasma"));
+        QVERIFY(err.contains("No model configured"));
+    }
     void parameterRegistry() {
         ParameterRegistry r; ParameterDef d; d.id = "x"; d.minimum = 0; d.maximum = 10; d.defaultValue = 5; r.define(d);
         int calls = 0; r.addListener([&](const QString&, double, const QString&) { ++calls; });
