@@ -49,10 +49,11 @@ int main(int argc, char** argv) {
         out(QJsonDocument(info).toJson(QJsonDocument::Compact));
         return 0;
     }
-#ifndef Q_OS_MACOS
-    // Headless by default on Linux/Windows. On macOS the native cocoa plugin is used: it renders
-    // to offscreen GL surfaces without opening a window, and it is the only platform plugin
-    // macdeployqt bundles (the offscreen plugin has no OpenGL support on macOS).
+#ifdef Q_OS_LINUX
+    // Headless by default on Linux (EGL/GLX offscreen surfaces). On macOS and Windows the native
+    // platform plugin (cocoa / windows) is used: it renders to offscreen GL surfaces without opening
+    // a window, it is the plugin macdeployqt/windeployqt bundle, and Qt's offscreen plugin has no
+    // OpenGL support on those platforms.
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     QGuiApplication app(argc, argv);

@@ -103,6 +103,15 @@ install(DIRECTORY examples/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumaflow/exampl
 install(DIRECTORY fixture-profiles/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumaflow/fixture-profiles)
 install(DIRECTORY sdk/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/lumaflow)
 install(FILES LICENSE README.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
+if(WIN32)
+    # Ship the runtime next to the executables: Qt, FFmpeg and other DLLs that windeployqt and vcpkg
+    # place in the build tree (evaluated at install time, i.e. after windeployqt has run), plus the
+    # MSVC runtime. Without this the NSIS installer and ZIP contain only the .exe files.
+    install(DIRECTORY ${CMAKE_BINARY_DIR}/src/ DESTINATION ${CMAKE_INSTALL_BINDIR}
+            FILES_MATCHING PATTERN "*.dll" PATTERN "CMakeFiles" EXCLUDE PATTERN "*_autogen" EXCLUDE)
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+    include(InstallRequiredSystemLibraries)
+endif()
 if(UNIX AND NOT APPLE)
     install(FILES installers/linux/lumaflow.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES resources/icons/lumaflow.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)

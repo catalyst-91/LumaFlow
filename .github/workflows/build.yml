@@ -95,6 +95,24 @@ jobs:
           Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/*.dll" build/src/
           cd build
           cpack -G "NSIS;ZIP"
+          Get-ChildItem *.exe, *.zip | Format-Table Name, Length
+
+      - name: Launch check (portable ZIP)
+        shell: pwsh
+        run: |
+          Expand-Archive build/lumaflow-3.0.0-win64.zip -DestinationPath "$env:RUNNER_TEMP/zipcheck"
+          $cli = Get-ChildItem "$env:RUNNER_TEMP/zipcheck" -Recurse -Filter lumaflow-cli.exe | Select-Object -First 1
+          if (-not $cli) { throw "lumaflow-cli.exe not in ZIP" }
+          if (-not (Test-Path (Join-Path $cli.DirectoryName "Qt6Core.dll"))) { throw "Qt runtime missing from ZIP" }
+          if (-not (Test-Path (Join-Path $cli.DirectoryName "platforms/qwindows.dll"))) { throw "Qt platform plugin missing from ZIP" }
+          & $cli.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "lumaflow-cli --version failed ($LASTEXITCODE)" }
+          & $cli.FullName effects | Measure-Object -Line
+          if ($LASTEXITCODE -ne 0) { throw "lumaflow-cli effects failed ($LASTEXITCODE)" }
+          # GPU check (informational: hosted runners have no GPU; Qt may fall back to software OpenGL)
+          & $cli.FullName render-frame -e plasma -t 0.2 -o "$env:RUNNER_TEMP/render-check.png"
+          if ($LASTEXITCODE -eq 0) { "Rendered a frame" } else { "WARNING: render check failed on this runner" }
+          exit 0
 
       - uses: actions/upload-artifact@v4
         with:
@@ -169,6 +187,9 @@ jobs:
           cp documentation/LUMAFLOW_Professional_User_Manual.pdf documentation/LUMAFLOW_Quick_Start_Guide.pdf dist/
           cp video/LUMAFLOW_Official_Demo_web.mp4 dist/LUMAFLOW-3.0.0-Demo.mp4
           cd dist
+          # Multi-path artifacts keep their folders (build/, dist/); flatten them.
+          find . -mindepth 2 -type f -exec mv -t . {} +
+          find . -mindepth 1 -type d -empty -delete
           ls -la
           for f in lumaflow-3.0.0-win64.exe lumaflow-3.0.0-win64.zip LUMAFLOW-3.0.0-macOS-arm64.dmg LUMAFLOW-3.0.0-macOS-x86_64.dmg \
                    lumaflow_3.0.0_amd64.deb lumaflow-3.0.0-Linux.tar.gz LUMAFLOW-3.0.0-x86_64.AppImage; do
