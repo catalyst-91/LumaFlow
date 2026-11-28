@@ -7,6 +7,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a GitHub Release with this tag (e.g. v3.0.0); leave empty for a build only"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -143,9 +148,10 @@ jobs:
           path: dist/*.dmg
           if-no-files-found: error
 
-  # Tag pushes (v*) publish a GitHub Release with every installer, the manuals and the demo video.
+  # Tag pushes (v*), or a manual run with release_tag set, publish a GitHub Release with every installer,
+  # the manuals and the demo video. A manual run creates the tag on the commit it built.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     needs: [linux, windows, macos]
     runs-on: ubuntu-24.04
     permissions:
@@ -173,7 +179,9 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          name: LUMAFLOW ${{ github.ref_name }}
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: LUMAFLOW ${{ inputs.release_tag || github.ref_name }}
           body_path: documentation/RELEASE_NOTES.md
           make_latest: "true"
           fail_on_unmatched_files: true
