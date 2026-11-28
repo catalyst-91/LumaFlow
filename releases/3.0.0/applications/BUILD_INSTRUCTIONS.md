@@ -56,5 +56,5 @@ timeline/storage/nodes/audio/AI, GPU engine (needs GL), network integration over
 JSON with `format` and `schemaVersion`. Projects: `ProjectIO::migrate()` upgrades v1 → v2 → v3; files from newer versions are refused.
 
 
-## Installers not included
-Windows (NSIS/ZIP), macOS (DMG) and the AppImage are produced by `.github/workflows/build.yml`; they were not built in the release environment (progress/BLOCKERS.md B3/B4).
+## Windows, macOS and AppImage installers
+These are built by `.github/workflows/build.yml` and attached to the GitHub Release (https://github.com/catalyst-91/LumaFlow/releases/tag/v3.0.0), not stored in this folder.

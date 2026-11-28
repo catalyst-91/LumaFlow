@@ -1,36 +1,36 @@
 {
  "product": "LUMAFLOW",
  "version": "3.0.0",
- "date": "2026-11-24",
- "git": "5403dc85e72c8addc505655b0ebce4aeaa65d76e",
- "not_included": [
-  "Windows installer (CI only)",
-  "macOS DMG (CI only)",
-  "AppImage (CI only)"
+ "date": "2026-11-28",
+ "git": "d1207fd4cafa4f14e69edf1b02af201bcfa5c692",
+ "on_github_release": [
+  "Windows installer + ZIP",
+  "macOS DMG (Apple Silicon, Intel)",
+  "AppImage"
  ],
  "files": [
   {
    "path": "applications/BUILD_INSTRUCTIONS.md",
-   "bytes": 4515,
-   "sha256": "50c0a5418f0daa019f30373afb45086350fdc20ab41f9a6a8c12c22facaaac1b",
+   "bytes": 4531,
+   "sha256": "df044e1a01ac58b7b62937bca6fae24ec4bc8db6d6a8941fba7a8fa0e0d9ce6d",
    "verification": ""
   },
   {
    "path": "applications/lumaflow-3.0.0-Linux.tar.gz",
-   "bytes": 2501776,
-   "sha256": "59469e3e89ca06b3e049221afbedf9bf514a01c72e797823cd3cd7e85dcd8b37",
+   "bytes": 2510715,
+   "sha256": "06c3663c3bd3b9c30903f7f0ef0d5b1b90a7f5942ec8add2048cd31862a8046d",
    "verification": "built"
   },
   {
    "path": "applications/lumaflow-3.0.0-source.tar.gz",
-   "bytes": 36788004,
-   "sha256": "579fc79f5dfe52dd34c4fbb0c38ec589f3affa68379b67bf6a021ac75b66e406",
+   "bytes": 36797197,
+   "sha256": "ae1f2192b8db3cfcff6840f52e1ceebbe485e928b8c33a866d7ddc957e45d13b",
    "verification": ""
   },
   {
    "path": "applications/lumaflow_3.0.0_amd64.deb",
-   "bytes": 2516316,
-   "sha256": "0c26988792e215648699de5fad36890cb18fc385d59b44e235ed854ceccabba4",
+   "bytes": 2524242,
+   "sha256": "6d4a5efb56c206746370b5767cba1db59fc81fe7e0c36a7a107fe04babc3b277",
    "verification": "built, installed and run on Ubuntu 24.04"
   },
   {
@@ -197,8 +197,8 @@
   },
   {
    "path": "documentation/RELEASE_NOTES.md",
-   "bytes": 1976,
-   "sha256": "920f7d24e071be9c1b328530bab7d4898b1cafa8dc9124f35b6dbb8e66882669",
+   "bytes": 4295,
+   "sha256": "a2f57f3e518f4604f7f925eb600feb582fdd1734414ea4010b42ff4d4a5d7532",
    "verification": ""
   },
   {
@@ -779,14 +779,14 @@
   },
   {
    "path": "quality-assurance/BLOCKERS.md",
-   "bytes": 1869,
-   "sha256": "0d2b381add947b27a21e2c2802196857f3f054ac3f627cef14b1f72bad3ccaea",
+   "bytes": 1847,
+   "sha256": "de8b5cd52956ae9074a6f29f4168e329432ca2f822896f87c4df79862f374641",
    "verification": ""
   },
   {
    "path": "quality-assurance/BUILD_STATUS.md",
-   "bytes": 2268,
-   "sha256": "a8fbf624c4fd368e3b6921266a52a7aed00f1404e7a6deb160fa10cf0330a987",
+   "bytes": 3384,
+   "sha256": "ab30bdcd21b6c4eba9c409c633df162e76d0481985992cf80ee7eb4f6bc90247",
    "verification": ""
   },
   {
@@ -803,14 +803,14 @@
   },
   {
    "path": "quality-assurance/KNOWN_LIMITATIONS.md",
-   "bytes": 4643,
-   "sha256": "70c07ed480b38feb665c7af64a0d38e4fdb56cd6d3c937619e14f785282da7d6",
+   "bytes": 4795,
+   "sha256": "0e28255bb73e559633d055b165f497536167a4c03153eb83b89596de7deac14b",
    "verification": ""
   },
   {
    "path": "quality-assurance/TEST_RESULTS.md",
-   "bytes": 4506,
-   "sha256": "b27ca7bd21551135b6ac153bc387dd7ce1316bae58628729f1026f922b1f3e78",
+   "bytes": 4545,
+   "sha256": "794ee788c655c8774e3f8624ec7e41c387b59edd300dfa97015a371f15b2f7fd",
    "verification": ""
   },
   {
